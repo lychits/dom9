@@ -17,13 +17,13 @@
     if (!v.version) { say('Модель ещё не подготовлена на сервере.'); return; }
     let m = await idbGet('model');
     if (!m || m.version !== v.version) {
-      say('Загружаем модель с сервера кабинета — около 8 МБ, это 10–30 секунд…');
+      say('Загружаем модель с сервера кабинета — около 9 МБ, это 10–30 секунд…');
       m = await call('model').catch(() => ({ ok: false, error: 'Не удалось загрузить модель' }));
       if (!m.ok) { say(m.error); return; }
       idbSet('model', m);
     }
     window.KP9_DATA = m.geometry; window.KP9_NETWORKS = m.networks || { registration: { matrix: [[1, 0], [0, 1]], translation: [0, 0] }, lines: [] }; window.KP9_GEOBASE = m.geobase || '';
     say('Открываем 3D-модель…');
-    const sc = document.createElement('script'); sc.src = 'viewer.js'; document.body.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'viewer.js?v=v34'; document.body.appendChild(sc);
   })();
 })();
