@@ -535,7 +535,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const monthName=k=>{const [y,m]=k.split('-');return ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'][+m-1]+' '+y.slice(2);};
 const monthFull=k=>{const [y,m]=k.split('-');return ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][+m-1]+' '+y;};
 function chip(st){const m={ok:'ok',warn:'warn',crit:'crit',info:'info',full:'ok',part:'warn',sv:'info',noact:'warn',unk:'crit',est:'crit',auto:'info'};return m[st]||'plain';}
-const stLabel={full:'Первичка полная',part:'Нет акта / договора',sv:'Ждёт акта сверки',noact:'Акт не найден',unk:'Не подтверждено',est:'ПП запрошено',auto:'По договору, акт ожидается'};
+const stLabel={full:'Первичка полная',part:'Нет акта / договора',sv:'Нет акта сверки',noact:'Акт не найден',unk:'Не подтверждено',est:'ПП запрошено',auto:'По договору, акт ожидается'};
 const plural=(n,f)=>{const a=n%10,b=n%100;return n+' '+(b>=11&&b<=19?f[2]:a===1?f[0]:a>=2&&a<=4?f[1]:f[2]);};
 const docIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
 const folderIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
