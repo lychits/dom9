@@ -507,7 +507,7 @@ const DRIVE='https://drive.google.com/';
 const F=id=>DRIVE+'file/d/'+id+'/view';
 const FOLD=id=>DRIVE+'drive/folders/'+id;
 let folders={},files={},META={updatedAt:'',lastDoc:'2026-01-01',lastAct:'2026-01-01',balAct:0,rate:550000,source:''},MONTHS=[],YEARS=[],CONTRACTORS=[],NOTES2026={},OPS2026=[],WORKS=[],APPEALS=[],EVENTS=[],DOCS=[],TAGS=[],DIRECTORY=[],
-  STATUS_EXTRA=[],DATES=[],DATES_COUNCIL=[],TODO=[],TRANSP=[],OSS=[],COUNCIL={lead:'',rows:[]},ABOUT={lead:'',tiles:[],property:[]},CONTACTS=[],DEFECTS={},BASE_GROUPS={},API='',GENERATED='',LOCATION={},HISTORY={facts:[]},CHESS=null,REPLIES=null;
+  STATUS_EXTRA=[],DATES=[],DATES_COUNCIL=[],TODO=[],TRANSP=[],OSS=[],COUNCIL={lead:'',rows:[]},ABOUT={lead:'',tiles:[],property:[]},CONTACTS=[],DEFECTS={},BASE_GROUPS={},API='',GENERATED='',LOCATION={},HISTORY={facts:[]},CHESS=null,REPLIES=null,UPD=null;
 /* AUTH: {token,email,name,flat,role:'owner'|'council'|'admin'} — выдаётся сервером (Apps Script) после входа по коду */
 let AUTH=null;
 const SESSION_KEY='dom9.session';
@@ -517,7 +517,7 @@ function applyData(d){
   const m={meta:v=>META=Object.assign({},META,v),months:v=>MONTHS=v,years:v=>YEARS=v,contractors:v=>CONTRACTORS=v,notes2026:v=>NOTES2026=v,ops2026:v=>OPS2026=v,
     works:v=>WORKS=v,appeals:v=>APPEALS=v,events:v=>EVENTS=v,docs:v=>DOCS=v,tags:v=>TAGS=v,directory:v=>DIRECTORY=v,status_extra:v=>STATUS_EXTRA=v,dates:v=>DATES=v,
     dates_council:v=>DATES_COUNCIL=v,docs_council:v=>DOCS=DOCS.concat(v.map(x=>Object.assign({council:true},x))),todo:v=>TODO=v,transparency:v=>TRANSP=v,oss:v=>OSS=v,council:v=>COUNCIL=v,
-    about:v=>ABOUT=v,contacts:v=>CONTACTS=v,defects:v=>DEFECTS=v,base_groups:v=>BASE_GROUPS=v,folders:v=>folders=v,files:v=>files=v,api:v=>{if(v)API=v;},generatedAt:v=>GENERATED=v,location:v=>LOCATION=v,history:v=>HISTORY=v,chess:v=>CHESS=v,replies:v=>REPLIES=v};
+    about:v=>ABOUT=v,contacts:v=>CONTACTS=v,defects:v=>DEFECTS=v,base_groups:v=>BASE_GROUPS=v,folders:v=>folders=v,files:v=>files=v,api:v=>{if(v)API=v;},generatedAt:v=>GENERATED=v,location:v=>LOCATION=v,history:v=>HISTORY=v,chess:v=>CHESS=v,replies:v=>REPLIES=v,updates:v=>UPD=v};
   ['public','closed','council'].forEach(tier=>{const t=d[tier];if(t)Object.keys(t).forEach(k=>{if(m[k])m[k](t[k]);});});
   Object.keys(d).forEach(k=>{if(m[k]&&!['public','closed','council'].includes(k))m[k](d[k]);});
   const fac=WORKS.find(w=>w.id==='facade');
@@ -742,6 +742,14 @@ function rpOver(r){const d=rpDue(r);return d&&/^до/i.test(r.due||'')&&d<new Da
 function rpSorted(){const a=(REPLIES&&REPLIES.items)||[];return a.slice().sort((x,y)=>(x.p-y.p)||((rpDue(x)||9e15)-(rpDue(y)||9e15)));}
 function rpRow(r){const P=RP_P[r.p]||RP_P[3];return `<a class="row" target="_blank" rel="noopener" href="${esc(r.u)}"><span class="t">${esc(r.t)}</span><span class="chip ${P[2]}">${P[1]}</span><span class="d"><b>${esc(r.to)}</b> · <span class="${rpOver(r)?'rp-od':''}">${esc(r.due||'без срока')}${rpOver(r)?' — просрочено':''}</span>${r.desc?' · '+esc(r.desc):''}</span></a>`;}
 function rpKpi(){const a=(REPLIES&&REPLIES.items)||[];const c=p=>a.filter(r=>r.p===p).length;return `<div class="rp-k">${[1,2,3].map(p=>`<button class="${RP_P[p][0]}" data-go="more/replies"><b>${c(p)}</b><span>${RP_P[p][1]}</span></button>`).join('')}</div>`;}
+/* Когда и кем обновлены данные — только совет и администратор */
+function updCard(){
+  if(!isCouncil()||!UPD)return '';
+  const d=UPD.data||{},b=UPD.bot,m=UPD.mail;
+  const t=(l,v,s)=>`<div class="tile" style="box-shadow:none;background:var(--bg)"><span class="l">${l}</span><span class="v" style="font-size:16px">${esc(v||'—')}</span>${s?`<span class="d">${esc(s)}</span>`:''}</div>`;
+  return `<div class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>Обновление данных</h2><div class="sub">последние изменения кабинета, архива и почты</div></div><span class="tag red">только совет</span></div>
+  <div class="grid g4 keep2">${t('Данные кабинета',d.at,(d.by||'')+(d.file?' · '+d.file:''))}${t('Последний документ в архиве',b&&b.at,b?b.code+' · '+b.what:'')}${t('Почта проверена',m&&m.at,m&&m.n!==''?'обработано писем: '+m.n:'')}${t('Сборка сайта',UPD.build,'')}</div></div>`;
+}
 function repliesCard(){
   if(!isCouncil()||!REPLIES)return '';
   const a=rpSorted(),od=a.filter(rpOver).length;
@@ -764,7 +772,7 @@ function homeView(){
   return `<div class="view stagger">
   <div class="page-head"><div><p class="eyebrow">${todayRu()}</p><h1>${greet()}</h1><p class="lead">${AUTH?'Сводка по дому: деньги, работы и обращения — из актов сверки и реестров совета дома.':'Открытая витрина дома: деньги, работы и обращения без персональных данных. Собственники видят больше после входа.'}</p></div>
     <div class="actions"><button class="btn btn-ghost btn-sm" data-go="more/appeal">Сообщить о проблеме</button><button class="btn btn-primary btn-sm" data-go="finance">Финансы</button></div></div>
-  ${repliesCard()}<div class="grid g21">
+  ${updCard()}${repliesCard()}<div class="grid g21">
     <div class="card"><div class="card-h"><div><h2>Средства дома</h2><div class="sub">Договор № 11/22 · ООО «Брендон» · плата за рекламную конструкцию</div></div><span class="pill">${I.cal.replace('<svg','<svg fill="none" stroke="currentColor" stroke-width="2"')}акт ${dateRu(META.lastAct)}</span></div>
       <div class="row2" style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span class="v num" style="font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1" data-count="${BAL_ACT}">0</span>${delta(pct(BAL_ACT,2504390.85),'с 01.01.2026')}</div>
       <p class="small" style="margin-top:6px">сальдо в пользу собственников по подписанному акту сверки · расчётное на ${dateRu(CALC_DATE)} с начислением по договору — <b>${fmt(BAL_CALC)}</b></p>
